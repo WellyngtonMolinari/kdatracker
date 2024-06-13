@@ -1,46 +1,42 @@
-# Understanding-TCPR-Protocol
-
+Implementing a Death/Kills Tracker on a KAG Server using TCPR
 Understanding TCPR Protocol
-TCPR (TCP Remote Console) allows you to remotely manage and monitor your KAG server through a TCP connection. Here’s a step-by-step understanding of how it works based on the provided documentation:
+TCPR (TCP Remote Console) allows remote management and monitoring of your KAG server via a TCP connection. Here’s how it works:
 
-Enabling TCPR:
-
-Ensure TCPR is enabled in your server configuration by setting sv_tcpr to 1.
-Set sv_rconpassword to a secure password. This password will be used to authenticate your TCPR connection.
-Make sure port 50301 is forwarded for TCP connections.
-Establishing a Connection:
-
-Use a TCP client to connect to the server’s IP and port (50301 by default).
+Enabling TCPR
+Set up the server configuration:
+Enable TCPR by setting sv_tcpr to 1.
+Define a secure RCON password with sv_rconpassword. This password will be used for TCPR authentication.
+Ensure TCP port 50301 is forwarded. KAG uses UDP on the same port, but TCP is required for TCPR.
+Establishing a Connection
+Connect to the server:
+Use a TCP client to connect to your server’s IP address and port 50301.
 Authenticate by sending the RCON password followed by a newline character (\n or \r\n).
-Sending Commands:
-
-After authentication, you can send commands similar to how you would in the in-game console, prefixed by /.
-To send a message to all players, use /msg Your message here\n.
-Reading Server Messages:
-
-The server sends messages prefixed with the current time ([HH:MM:SS] format). These messages could include chat logs, console outputs, or other events.
-Handling Messages:
-
-Read incoming data until you reach a newline character.
-Process each message to determine if it contains relevant information (e.g., chat messages, player kills).
+Sending Commands
+Send commands:
+After authentication, send commands just as you would in the in-game console, prefixed by /.
+To broadcast a message, use /msg Your message here\n.
+Reading Server Messages
+Read incoming messages:
+Messages from the server are prefixed with a timestamp ([HH:MM:SS]).
+Handle each message appropriately, checking for chat logs, player actions, or other events.
+Handling Messages
+Process the incoming data:
+Continuously read data until a newline character is encountered.
+Identify the type of message (chat, kill, etc.) and take action based on its content.
 Python TCPR Script Explained
-The provided Python script connects to the KAG server, reads messages, and can respond to specific chat commands. Here’s a detailed explanation of each part:
+The provided Python script connects to the KAG server, reads messages, and responds to specific chat commands. Let’s break down its functionality:
 
-Imports and Socket Initialization:
-
+Imports and Socket Initialization
 python
- 
+
 import socket
 import sys
-import re # Regular expression
-These imports provide the necessary libraries for networking, system operations, and pattern matching.
-
-Reading Data Until Newline:
-
+import re  # Regular expression
+These imports provide necessary libraries for networking, system operations, and pattern matching.
+Reading Data Until Newline
 python
- 
+
 def readUntilNewline(sock, rest):
-    # Get the rest data from the last read, splitted over '\n'.
     if len(rest) >= 2:
         return (rest[0], rest[1:])
 
@@ -57,11 +53,9 @@ def readUntilNewline(sock, rest):
         if "\n" in data:
             return ("".join(chunkList[:-1]) + tokenized[0], tokenized[1:])
 This function reads data from the socket until a newline character is encountered, handling cases where messages might be split across multiple packets.
-
-Main Script Execution:
-
+Main Script Execution
 python
- 
+
 if len(sys.argv) <= 2:
     print("Usage: tcpr.py [server] [port]")
     sys.exit()
@@ -76,19 +70,15 @@ except ConnectionError:
 
 pwd = input("[TCPR] Enter password: ")
 sock.send((pwd + "\n").encode())
-This part checks for the correct command-line arguments, establishes a TCP connection to the server, and sends the RCON password for authentication.
-
-Sending a Test Message:
-
+Checks for correct command-line arguments, establishes a TCP connection to the server, and sends the RCON password for authentication.
+Sending a Test Message
 python
- 
+
 sock.send("/msg Hello from Python!\n".encode())
-A test message is sent to the server to verify the connection.
-
-Reading and Processing Server Messages:
-
+Sends a test message to verify the connection.
+Reading and Processing Server Messages
 python
- 
+
 rest = []
 try:
     while True:
@@ -107,26 +97,21 @@ try:
         print("[Server]", line)
 except EOFError:
     print("[TCPR] Connection lost.")
-This loop continuously reads messages from the server, checks for chat messages using regular expressions, and responds to the !help command.
-
+This loop continuously reads messages from the server, identifies chat messages using regular expressions, and responds to the !help command.
 Modifying the Script for Kill/Death Tracking
-To extend this script to track kills and deaths, follow these steps:
+To track kills and deaths, follow these steps:
 
-Identify Kill/Death Messages:
-Modify the regular expression to detect kill/death messages. These messages usually follow a specific format in the server logs. For example, if the log message looks like [15:28:10] PlayerA killed PlayerB, you can adjust the regex accordingly.
-
-Update the Regular Expression:
-
+Identify Kill/Death Messages
+Modify the regular expression to detect kill/death messages. Typically, these messages follow a specific format in server logs.
+Update the Regular Expression
 python
- 
+
 killResult = re.search("\[\d{2}:\d{2}:\d{2}\] (.*) killed (.*)", line)
-This regex looks for messages indicating that one player killed another.
-
-Track Kills and Deaths:
-Create dictionaries to keep track of each player’s kills and deaths:
-
+This regex matches messages indicating one player killed another.
+Track Kills and Deaths
+Use dictionaries to store kills and deaths for each player:
 python
- 
+
 kills = {}
 deaths = {}
 
@@ -139,11 +124,10 @@ if killResult is not None:
 
     print(f"{killer} has killed {victim}")
     print(f"Kills: {kills[killer]} Deaths: {deaths[victim]}")
-Integrate Into the Main Loop:
-Add the kill tracking logic into the main loop where messages are processed:
-
+Integrate Into the Main Loop
+Add the kill tracking logic to the main loop where messages are processed:
 python
- 
+
 try:
     while True:
         line, rest = readUntilNewline(sock, rest)
@@ -174,7 +158,7 @@ try:
 except EOFError:
     print("[TCPR] Connection lost.")
 Final Notes
-Ensure your server is configured correctly and that the TCPR port is accessible.
-Regular expressions need to be tailored to the exact format of your server’s messages.
-You can extend this further by saving statistics to a file or database, or by creating more complex responses based on player actions.
-This setup should provide a good starting point for adding a kills/deaths tracker to your KAG server.
+Server Configuration: Ensure your server is correctly configured and the TCPR port is accessible.
+Regular Expressions: Tailor the regex patterns to match your server’s specific log formats.
+Data Persistence: Extend the script to save statistics to a file or database, or to create more complex responses based on player actions.
+This setup provides a solid foundation for adding a kills/deaths tracker to your KAG server using TCPR.
