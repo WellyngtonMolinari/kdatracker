@@ -29,7 +29,7 @@ The provided Python script connects to the KAG server, reads messages, and can r
 Imports and Socket Initialization:
 
 python
-Copiar código
+ 
 import socket
 import sys
 import re # Regular expression
@@ -38,7 +38,7 @@ These imports provide the necessary libraries for networking, system operations,
 Reading Data Until Newline:
 
 python
-Copiar código
+ 
 def readUntilNewline(sock, rest):
     # Get the rest data from the last read, splitted over '\n'.
     if len(rest) >= 2:
@@ -61,7 +61,7 @@ This function reads data from the socket until a newline character is encountere
 Main Script Execution:
 
 python
-Copiar código
+ 
 if len(sys.argv) <= 2:
     print("Usage: tcpr.py [server] [port]")
     sys.exit()
@@ -81,14 +81,14 @@ This part checks for the correct command-line arguments, establishes a TCP conne
 Sending a Test Message:
 
 python
-Copiar código
+ 
 sock.send("/msg Hello from Python!\n".encode())
 A test message is sent to the server to verify the connection.
 
 Reading and Processing Server Messages:
 
 python
-Copiar código
+ 
 rest = []
 try:
     while True:
@@ -118,7 +118,7 @@ Modify the regular expression to detect kill/death messages. These messages usua
 Update the Regular Expression:
 
 python
-Copiar código
+ 
 killResult = re.search("\[\d{2}:\d{2}:\d{2}\] (.*) killed (.*)", line)
 This regex looks for messages indicating that one player killed another.
 
@@ -126,7 +126,7 @@ Track Kills and Deaths:
 Create dictionaries to keep track of each player’s kills and deaths:
 
 python
-Copiar código
+ 
 kills = {}
 deaths = {}
 
@@ -143,7 +143,7 @@ Integrate Into the Main Loop:
 Add the kill tracking logic into the main loop where messages are processed:
 
 python
-Copiar código
+ 
 try:
     while True:
         line, rest = readUntilNewline(sock, rest)
