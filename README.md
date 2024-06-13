@@ -46,7 +46,7 @@ TCPR (TCP Remote Console) allows for remote management and monitoring of a KAG s
 Run the Script:
 
    ```bash 
-      python tcpr_kill_tracker.py [server_ip] [port]
+   python tcpr_kill_tracker.py [server_ip] [port]
    ```
    
 Replace [server_ip] with your server's IP address and [port] with the port (default is 50301).
