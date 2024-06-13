@@ -38,4 +38,19 @@ TCPR (TCP Remote Console) allows for remote management and monitoring of a KAG s
    git clone https://github.com/your-username/KAG-TCPR-DeathKill-Tracker.git
    cd KAG-TCPR-DeathKill-Tracker
 
+2. **Navigate to the Source Directory:**
+
+bash
+
+cd src
+Run the Script:
+
+bash
+
+python tcpr_kill_tracker.py [server_ip] [port]
+Replace [server_ip] with your server's IP address and [port] with the port (default is 50301).
+
+Enter the RCON Password:
+
+The script will prompt you to enter the RCON password defined in your server configuration.
 
