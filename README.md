@@ -55,20 +55,6 @@ Enter the RCON Password:
 
 The script will prompt you to enter the RCON password defined in your server configuration.
 
-**Implementation Details**
-Understanding TCPR Protocol
-TCPR is a simple TCP protocol for remote administration of KAG servers. Here’s how it operates:
-
-Enabling TCPR:
-
-Set sv_tcpr to 1 and define a password with sv_rconpassword.
-Ensure TCP port 50301 is open and forwarded for remote access.
-Establishing a Connection:
-
-Use a TCP client to connect to the server’s IP and port 50301.
-Authenticate by sending the RCON password followed by a newline character.
-Sending Commands:
-
 After authentication, send commands as you would in the in-game console, prefixed by /.
 To send a message to all players, use /msg Your message here\n.
 Reading Server Messages:
