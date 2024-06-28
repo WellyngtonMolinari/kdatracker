@@ -1,37 +1,41 @@
-#!/usr/bin/python
-
 import socket
 import sys
-import re  # Regular expression
+import re
 
-# Read from the socket until the newline character.
-# Unfortunately python sockets doesn't have a simple feature for that.
-def readUntilNewline(sock, rest):
-    if len(rest) >= 2:
-        return (rest[0], rest[1:])
+def read_until_newline(sock, rest):
+    # Se rest já contiver uma linha completa, retorne-a
+    if len(rest) >= 1:
+        newline_pos = rest.find("\n")
+        if newline_pos != -1:
+            return rest[:newline_pos], rest[newline_pos + 1:]
 
-    chunkList = rest
+    # Continuar a ler do socket até encontrar uma nova linha
+    chunk_list = [rest]
 
     while True:
-        data = sock.recv(1024).decode()
+        data = sock.recv(1024).decode()  # Receber dados do socket
         if not data:
-            raise EOFError("Socket closed")
+            raise EOFError("Socket closed")  # Conexão fechada
 
-        chunkList.append(data)
-        tokenized = data.split("\n")
+        chunk_list.append(data)
+        joined_data = "".join(chunk_list)
+        newline_pos = joined_data.find("\n")
 
-        if "\n" in data:
-            return ("".join(chunkList[:-1]) + tokenized[0], tokenized[1:])
+        if newline_pos != -1:
+            return joined_data[:newline_pos], joined_data[newline_pos + 1:]
 
-# Main script execution
+# Função principal de execução do script
 if len(sys.argv) <= 2:
     print("Usage: tcpr_kill_tracker.py [server] [port]")
     sys.exit()
 
+server = sys.argv[1]
+port = int(sys.argv[2])
+
 sock = socket.socket()
 
 try:
-    sock.connect((sys.argv[1], int(sys.argv[2])))
+    sock.connect((server, port))
 except ConnectionError:
     print("[TCPR] Connection error")
     sys.exit()
@@ -39,36 +43,32 @@ except ConnectionError:
 pwd = input("[TCPR] Enter password: ")
 sock.send((pwd + "\n").encode())
 
-rest = []
+rest = ""
 kills = {}
 deaths = {}
 
 try:
     while True:
-        line, rest = readUntilNewline(sock, rest)
+        line, rest = read_until_newline(sock, rest)
+        print("[DEBUG] Received line:", line)
+        
+        # Exemplo de mensagem: "Kill: killer killed victim"
+        kill_result = re.search(r"Kill: (.*) killed (.*)", line)
+        
+        if kill_result is not None:
+            killer = kill_result.group(1).strip()
+            victim = kill_result.group(2).strip()
 
-        chatResult = re.search("\[\d{2}:\d{2}:\d{2}\] \<(.*)\> (.*)", line)
-        killResult = re.search("\[\d{2}:\d{2}:\d{2}\] (.*) killed (.*)", line)
-
-        if chatResult is not None:
-            chatSender = chatResult.group(1)
-            chatMessage = chatResult.group(2)
-
-            print("[App] Received chat message from '", chatSender, "': '", chatMessage, "'", sep="")
-
-            if chatMessage == "!help":
-                sock.send(("/msg Hi, " + chatSender + ", welcome to this server! Some useful info: ...\n").encode())
-
-        if killResult is not None:
-            killer = killResult.group(1)
-            victim = killResult.group(2)
-
+            # Atualizar contagem de kills e deaths
             kills[killer] = kills.get(killer, 0) + 1
             deaths[victim] = deaths.get(victim, 0) + 1
 
             print(f"{killer} has killed {victim}")
             print(f"Kills: {kills[killer]} Deaths: {deaths[victim]}")
-
+        
         print("[Server]", line)
+
 except EOFError:
     print("[TCPR] Connection lost.")
+finally:
+    sock.close()  # Fechar o socket ao final
