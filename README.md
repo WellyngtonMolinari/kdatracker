@@ -51,12 +51,6 @@ Run the Script:
    
 Replace [server_ip] with your server's IP address and [port] with the port (default is 50301).
 
-Enter the RCON Password:
-
 The script will prompt you to enter the RCON password defined in your server configuration.
-
-After authentication, send commands as you would in the in-game console, prefixed by /.
-To send a message to all players, use /msg Your message here\n.
-Reading Server Messages:
 
 Messages from the server include a timestamp in [HH:MM:SS] format.
