@@ -26,6 +26,12 @@ def read_until_newline(sock, rest):
         if newline_pos != -1:
             return joined_data[:newline_pos], joined_data[newline_pos + 1:]
 
+# Função para sanitizar os nomes dos jogadores
+def sanitize_name(name):
+    # Substituir caracteres ilegais por underscore e remover espaços extras
+    sanitized_name = re.sub(r'[^a-zA-Z0-9_]', '_', name)
+    return sanitized_name.strip('_')
+
 # Inicializa a conexão com o Firebase
 def initialize_firebase(cred_path):
     cred = credentials.Certificate(cred_path)
@@ -39,7 +45,8 @@ def update_firebase(kills, deaths):
 
     # Atualizar as contagens de abates e mortes no Firebase
     for player in set(kills.keys()).union(deaths.keys()):
-        ref.child(player).update({
+        sanitized_player = sanitize_name(player)
+        ref.child(sanitized_player).update({
             'kills': kills.get(player, 0),
             'deaths': deaths.get(player, 0)
         })
@@ -54,7 +61,7 @@ def update_firebase(kills, deaths):
     leaderboard_ref = db.reference('leaderboard')
     leaderboard_ref.set([
         {
-            'player': player,
+            'player': sanitize_name(player),
             'kills': kills[player],
             'deaths': deaths.get(player, 0)
         } for player, _ in top_10_players
