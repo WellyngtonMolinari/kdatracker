@@ -1,6 +1,7 @@
 # KAG TCPR Death/Kill Tracker
 
 This repository provides a Python script to track deaths and kills on a King Arthur's Gold (KAG) server using the TCPR protocol. 
+You can see the data retrieved in real time: https://wellyngtonmolinari.github.io/KAGBrasilRanking/
 
 ## Table of Contents
 - [Introduction](#introduction)
